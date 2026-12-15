@@ -24,6 +24,18 @@ header{position:fixed;inset:0 0 auto;z-index:30;transition:background .3s,box-sh
 .brand{font:800 1.5rem/1 var(--d);font-stretch:70%;text-transform:uppercase;letter-spacing:.02em}.brand span{color:var(--ambar)}
 nav{display:flex;align-items:center;gap:30px;font-size:15px;font-weight:500}nav a:not(.btn):hover{color:var(--ambar2)}nav .btn{min-height:44px;padding:8px 20px;font-size:15px}
 .burger{display:none;background:none;border:1px solid var(--linha);color:#fff;border-radius:6px;width:46px;height:44px;cursor:pointer}
+/* Menu suspenso de produtos */
+nav .products{position:relative;flex:none}
+nav .products-toggle{display:flex;align-items:center;gap:7px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
+nav .products-toggle:hover,nav .products-toggle[aria-expanded="true"]{color:var(--ambar2)}
+nav .products-toggle svg{width:13px;height:13px;flex:none;transition:transform .2s}
+nav .products-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+nav .products-dropdown{position:absolute;top:calc(100% + 16px);left:0;min-width:160px;padding:12px 16px;background:var(--painel);border:1px solid var(--linha);border-radius:6px;box-shadow:0 8px 24px #0005}
+nav .products-dropdown[hidden]{display:none}
+nav .products-dropdown .products-empty{display:block;color:var(--nevoa);font-size:14px;white-space:nowrap}
+nav .products-dropdown a{display:block;padding:8px 0;white-space:nowrap}
+@media(min-width:901px) and (max-width:1080px){header nav{gap:18px}header .bar{gap:16px}}
+@media(max-width:900px){nav .products-toggle{width:100%;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--linha)}nav .products-dropdown{position:static;min-width:0;margin:8px 0;box-shadow:none}nav.open{max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow-y:auto}}
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate;padding-top:110px}
 .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0% 50%;z-index:-2}
 .hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--palco) 2%,#070b14d9 34%,#070b1426 68%),linear-gradient(0deg,var(--palco) 2%,transparent 38%)}
@@ -72,7 +84,7 @@ nav{position:absolute;inset:72px 0 auto;flex-direction:column;align-items:stretc
 </style></head><body>
 <a class="skip" href="#sobre">Ir para o conteúdo</a>
 <header id="top"><div class="container bar"><a class="brand" href="#inicio" aria-label="Carlos Cenna, início">Carlos <span>Cenna</span></a><button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-<nav id="menu" aria-label="Principal"><a href="#sobre">Sobre</a><a href="#palestra">A palestra</a><a href="#galeria">Galeria</a><a href="#duvidas">Dúvidas</a><a class="btn" href="#contato">Agendar palestra</a></nav></div></header>
+<nav id="menu" aria-label="Principal"><a href="#inicio">Início</a><a href="#sobre">Sobre</a><a href="#palestra">A palestra</a><div class="products" id="products"><button type="button" class="products-toggle" id="productsToggle" aria-expanded="false" aria-controls="productsDropdown">Produtos<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="products-dropdown" id="productsDropdown" hidden><!-- Inserir os links dos produtos aqui futuramente, substituindo o aviso abaixo. --><span class="products-empty">Em breve</span></div></div><a href="#galeria">Galeria</a><a href="#duvidas">Dúvidas</a><a class="btn" href="#contato">Agendar palestra</a></nav></div></header>
 <main>
 <section class="hero" id="inicio"><img class="hero-bg" src="https://i.ibb.co/VYXXbXwJ/Palestrante-no-palco-diante-da-multid-o.png" alt="Carlos Cenna no palco, de braços abertos diante de uma plateia lotada">
 <div class="container"><h1><span><b>Dobre o faturamento.</b></span><span><b>Trabalhe menos.</b></span><span><b>Gaste menos.</b></span></h1>
@@ -141,7 +153,14 @@ nav{position:absolute;inset:72px 0 auto;flex-direction:column;align-items:stretc
 <script>
 const H=document.getElementById('top'),B=document.getElementById('burger'),M=document.getElementById('menu');
 const sc=()=>H.classList.toggle('on',scrollY>30);addEventListener('scroll',sc,{passive:true});sc();
-B.addEventListener('click',()=>{const o=M.classList.toggle('open');B.setAttribute('aria-expanded',o)});M.addEventListener('click',e=>{if(e.target.closest('a')){M.classList.remove('open');B.setAttribute('aria-expanded',false)}});
+const P=document.getElementById('products'),PT=document.getElementById('productsToggle'),PD=document.getElementById('productsDropdown');
+const setProducts=open=>{PT.setAttribute('aria-expanded',String(open));PD.hidden=!open};
+B.addEventListener('click',()=>{const o=M.classList.toggle('open');B.setAttribute('aria-expanded',o);if(!o)setProducts(false)});
+M.addEventListener('click',e=>{if(e.target.closest('a')){M.classList.remove('open');B.setAttribute('aria-expanded',false);setProducts(false)}});
+PT.addEventListener('click',()=>setProducts(PD.hidden));
+document.addEventListener('click',e=>{if(!P.contains(e.target))setProducts(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!PD.hidden){setProducts(false);PT.focus()}});
+H.querySelector('.brand').addEventListener('click',()=>{M.classList.remove('open');B.setAttribute('aria-expanded',false);setProducts(false)});
 const lb=document.getElementById('lb'),li=lb.querySelector('img');
 document.querySelectorAll('.gal button').forEach(b=>b.addEventListener('click',()=>{const i=b.querySelector('img');li.src=i.src;li.alt=i.alt;lb.showModal()}));lb.addEventListener('click',()=>lb.close());
 const fm=document.getElementById('contactForm'),st=document.getElementById('formStatus'),sb=document.getElementById('submitButton');
